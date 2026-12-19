@@ -191,8 +191,25 @@ export function sailingShip(){
  return {body:ship,sea,sails}
 }
 
+// Each study has a rind color, spiral color, width ratio and silhouette.
 export const specimens=[
- [1,0x9155df,0x462080,1],[27,0xf13f52,0x9d1338,1.1],[2,0xe54527,0x811d13,.9],[85,0x55399f,0x250f54,1.04]
+ [1,0x9155df,0x462080,1],[27,0xf13f52,0x9d1338,1.1,'heart'],[2,0xe54527,0x811d13,.9,'ribbed'],[85,0x55399f,0x250f54,1.04,'pear'],
+ [35,0x76c9ff,0x1e4379,1.12,'star'],[120,0x1bcbff,0x0748ba,.89,'flame'],[83,0xffdb45,0xb34713,.99,'star'],
+ [69,0xffeee8,0xb45384,1.14,'ribbed'],[60,0xb934a0,0x4b104a,1.08,'flame'],[31,0xff6495,0xb41743,1.07,'heart'],
+ [23,0xffbeda,0x822996,.96,'pear'],[47,0x85ec90,0x167675,1.02,'ribbed'],[32,0x933ed0,0x502064,.93,'flame'],
+ [46,0x6156af,0xd19dff,1.13],[45,0xf27e1e,0xab2148,.92,'star'],[36,0x92f5ff,0x337eba,1.13,'ribbed'],
+ [62,0xfd6abc,0xfdd87d,.89,'pear'],[61,0x333396,0xa7ffff,.95,'heart'],[63,0xf8b858,0x8d390c,1.12,'star'],
+ [80,0xb4bfdc,0x384464,1.08,'flame'],[81,0xdd9441,0x893616,.97,'ribbed'],[84,0xb9fafa,0x489be2,.9,'star'],
+ [86,0xffef68,0xef901b,1.09,'flame'],[87,0x9e1e18,0xff8727,.94,'flame'],[89,0xcee94d,0x388739,.9,'pear'],
+ [90,0xeeedff,0x75a2df,1.06,'ribbed'],[98,0xfc9d2c,0x572514,1.03,'pear'],[101,0xffdc70,0xa45510,.88,'ribbed'],
+ [112,0x9e7154,0x3b1925,1.13,'pear'],[121,0xffc33c,0xb64104,1.04,'ribbed'],[114,0xb51f39,0x380e2f,.89,'star'],
+ [82,0xff8822,0xc32600,1,'flame'],[6,0xffacc7,0xad3976,1.03,'star'],[92,0xe54b42,0xffce94,1.13],
+ [21,0x9bc653,0x2a4524,1.06,'pear'],[25,0xf98e9c,0x9e394b,1.05,'ribbed'],[26,0x684c9b,0x23204f,.98,'star'],
+ [14,0xe6c9ab,0x913843,.92],[122,0x53c5e2,0x1454a5,.93,'flame'],[126,0x9cd9ff,0x244987,1.02,'star'],
+ [22,0x583c81,0x24143d,1.06,'ribbed'],[3,0xf57699,0x942449,.96],[4,0xcbe949,0x718326,1.12,'pear'],
+ [5,0x4b5b7e,0x0c2537,1.03],[7,0xfceaca,0xc48145,.9,'flame'],[8,0x8d3a86,0xf889bf,1.12,'ribbed'],
+ [10,0x73c038,0x174931,.92,'star'],[11,0xbec3cc,0x455570,1.02,'star'],[17,0x68e1f7,0x485ab6,1.05],
+ [28,0xa29076,0x503133,.94,'ribbed']
 ]
 export function spiralFruit(){
  const body=group('Spiral fruit')
@@ -224,7 +241,7 @@ export function spiralFruit(){
  leaf.scale.set(1.55,.42,.62);leaf.rotation.z=-.39
  body.add(branch)
  return {body,set(index){
-  const [,color,outline,scale]=specimens[index]
+  const [,color,outline,scale,shape]=specimens[index]
   skin.color.setHex(color);ink.color.setHex(outline)
   flesh.scale.set(scale,1/scale,scale)
   branch.position.y=.64/scale-.64
@@ -234,14 +251,18 @@ export function spiralFruit(){
    const position=m.geometry.attributes.position
    for(let j=0;j<position.count;j++){
     const [x,y,z]=[original[i][j*3],original[i][j*3+1],original[i][j*3+2]]
-    if(index===1){
+    if(shape==='heart'){
      const notch=.21*Math.exp(-20*x*x)*Math.max(y,0)
      position.setXYZ(j,x*(1+.48*y),y-notch+.12*Math.abs(x),z*.8)
-    }else if(index===2){
+    }else if(shape==='ribbed'){
      const lobes=1+.065*Math.sin(Math.atan2(z,x)*5)
      position.setXYZ(j,x*lobes,y,z*lobes)
-    }else if(index===3){
+    }else if(shape==='pear'){
      position.setXYZ(j,x*(1-.4*y),y,z*(1-.4*y))
+    }else if(shape==='star'||shape==='flame'){
+     const a=Math.atan2(z,x)
+     const r=shape==='star'?1+.13*Math.cos(a*6):(1-.44*y)*(1+.1*Math.cos(a*5+5*y))
+     position.setXYZ(j,x*r,y,z*r)
     }else position.setXYZ(j,x,y,z)
    }
    position.needsUpdate=true

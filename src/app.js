@@ -1,3 +1,5 @@
+import {crews,mates} from './crews'
+import {extraFruits,fruitNotes,fruitTitle} from './fruits'
 import { createElement, Search, Menu, Play, ArrowLeft, ArrowRight, ChevronsDown, Compass, Pause, Plus, Minus, X, SkipForward } from 'lucide'
 import { groups, people, types, fruits, explanations, sagas, places, facts, aliases } from './data'
 import { atmosphere, intro, toggleSound, chime } from './motion'
@@ -75,6 +77,7 @@ const modal=$('#modal')
 function show(html){
  $('#details').innerHTML=html
  if(!modal.open)modal.showModal()
+ else $('.close').focus({preventScroll:true})
  modal.scrollTop=0
 }
 $('.close').onclick=()=>modal.close()
@@ -86,15 +89,81 @@ function stats(id){
  const [age,height,bounty]=facts[id]
  return `<div class="stats"><span><b>Age</b>${age}</span><span><b>Height</b>${height} cm</span>${bounty?`<span><b>Recorded bounty</b>${bounty.toLocaleString('en-US')} berries</span>`:''}</div>`
 }
-function profile(id){
- const person=people.find(p=>p[0]===id)
- const item=person || fruits.find(f=>'fruit'+f[0]===id)
- const [,name,category,role,origin,desc,power]=item
- const related=person?fruits.filter(f=>f[0]===power):people.filter(p=>p[6]===item[0])
- show(`<div class="profile"><img src="/art/${id}.webp" alt="${name}"><div><div class="kicker">${person?groups[category]:types[category]}</div><h3>${name}${person?'':' Fruit'}</h3><small>${role} · ${origin}</small><p>${desc}</p>${person?stats(id):''}
- ${related.map(([key,label])=>`<button class="link" data-profile="${person?'fruit':''}${key}">${label}${person?' Fruit':''} →</button>`).join('')}
- ${places.map(([place],i)=>place===origin?`<button class="link" data-point="${i}">View ${place} on map →</button>`:'').join('')}</div></div>`)
+const characters=[...people,...Object.entries(mates).map(([id,[name,job,bio]])=>[id,name,-1,job,'',bio])]
+const byId=new Map(characters.map(person=>[person[0],person]))
+const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
+const matches=(text,q)=>normalize(text).includes(q)
+const personTerms=id=>byId.get(id)[1]+' '+(aliases[id]||'')
+const crewTerms=c=>[c.name,c.ship,...c.members.map(([id])=>personTerms(id))].join(' ')
+const fruitTerms=([id,name,type,jp,user,description])=>[
+ fruitTitle(name),jp,user,types[type],description,fruitNotes[id][0],...fruitNotes[id][3].map(personTerms)
+].join(' ')
+function mapLink(name){
+ const i=places.findIndex(p=>p[0]===name)
+ return i<0?'':`<button class="link" data-point="${i}">View ${name} on map →</button>`
 }
+function profile(id){
+ const person=byId.get(id)
+ if(person){
+  const [,name,group,job,origin,bio]=person
+  const powers=fruits.filter(([key])=>fruitNotes[key][3].includes(id))
+  const fleet=crews.filter(c=>c.members.some(([key])=>key===id))
+  show(`<div class="profile"><img src="/art/${id}.webp" alt="${name}"><div>
+   <div class="kicker">${groups[group]||'Character'}</div><h3>${name}</h3>
+   <small>${[job,origin].filter(Boolean).join(' · ')}</small><p>${bio}</p>
+   ${facts[id]?stats(id):''}
+   ${powers.map(([key,label])=>`<button class="link" data-profile="fruit${key}">${fruitTitle(label)} →</button>`).join('')}
+   ${fleet.map(c=>`<button class="link" data-crew="${c.id}">${c.name} →</button>`).join('')}
+   ${mapLink(origin)}</div></div>`)
+  return
+ }
+ const [key,name,type,jp,user,description]=fruits.find(f=>'fruit'+f[0]===id)
+ const [move,limit,place,holders]=fruitNotes[key]
+ show(`<div class="profile"><div><img src="/art/${id}.webp" alt="${fruitTitle(name)}">
+  ${extraFruits.some(f=>f[0]===key)?'<span class="study">Artistic interpretation</span>':''}
+  <button class="expand view-model" data-model="${key}">Rotate in 3D →</button></div>
+  <div><div class="kicker">${types[type]}</div><h3>${fruitTitle(name)}</h3>
+  <small>${jp} · ${user}</small><p>${description}</p>
+  <dl><dt>Technique</dt><dd>${move}</dd><dt>Limit</dt><dd>${limit}</dd></dl>
+  ${holders.map(key=>`<button class="link" data-profile="${key}">${byId.get(key)[1]} →</button>`).join('')}
+  ${mapLink(place)}</div></div>`)
+}
+function roster(id){
+ const c=crews.find(c=>c.id===id)
+ show(`<div class="kicker">Crew log · ${c.ship}</div><h3>${c.name}</h3><p>${c.story}</p>
+  <div class="roster">${c.members.map(([key,title])=>{
+   const [,name,,job]=byId.get(key)
+   return `<button data-profile="${key}"><img src="/art/${key}.webp" alt=""><span>${name}<small>${title||job}</small></span></button>`
+  }).join('')}</div>${mapLink(c.place)}`)
+}
+function expandButton(selector,expanded,count,max,noun){
+ const b=$(selector)
+ b.hidden=count<=max
+ b.setAttribute('aria-expanded',expanded)
+ b.textContent=expanded?'Show fewer '+noun:'Show all '+count+' '+noun
+}
+function renderCrews(expanded=false){
+ const q=normalize($('#crewSearch').value)
+ const list=crews.filter(c=>matches(crewTerms(c),q))
+ const limit=q?list.length:6
+ $('#crewCount').textContent=list.length?list.length+' '+(list.length===1?'crew':'crews')+' · Selected members and allies across the story':'No crews found. Try a different name or ship.'
+ $('#fleet').innerHTML=list.slice(0,expanded?list.length:limit).map(c=>{
+  const captain=c.members[0][0],others=c.members.slice(1,5)
+  return `<button class="crew" data-crew="${c.id}" style="--tint:${c.tint}">
+   <img class="captain" src="/art/${captain}.webp" loading="lazy" alt="">
+   <small>${c.ship}</small><strong>${c.name}</strong><span>${byId.get(captain)[1]}</span>
+   <span class="lineup">${others.map(([key])=>`<img loading="lazy" src="/art/${key}.webp" alt="">`).join('')}<b>${c.members.length} profiles →</b></span>
+  </button>`
+ }).join('')
+ expandButton('#moreCrews',expanded,list.length,limit,'crews')
+}
+$('#moreCrews').onclick=e=>{
+ const expand=e.currentTarget.getAttribute('aria-expanded')!=='true'
+ renderCrews(expand)
+ if(!expand)$('#crews').scrollIntoView()
+}
+$('#crewSearch').oninput=()=>renderCrews()
+renderCrews()
 function buttons(selector,labels,chosen,fn){
  $(selector).innerHTML=labels.map((label,i)=>`<button class="${chosen===i?'active':''}" aria-pressed="${chosen===i}">${label}</button>`).join('')
  $$(selector+' button').forEach((b,i)=>b.onclick=()=>{fn(i);$$(selector+' button')[i].focus({preventScroll:true})})
@@ -103,10 +172,27 @@ function filterCast(n){
  buttons('#groups',groups,n,filterCast)
  $('#people').innerHTML=people.filter(p=>p[2]===n).map(([id,name,,job])=>card(id,id,name,job)).join('')
 }
+let family=0
+function renderFruits(expanded=false){
+ const q=normalize($('#fruitSearch').value)
+ const list=fruits.filter(f=>(!family||f[2]===family)&&matches(fruitTerms(f),q))
+ const limit=12
+ $('#powers').innerHTML=list.slice(0,expanded?list.length:limit).map(([key,name,type])=>card('fruit'+key,'fruit'+key,fruitTitle(name),types[type])).join('')
+ $('#fruitCount').textContent=list.length?list.length+(list.length===1?' fruit':' fruits')+' · Select a fruit to see its powers and limits':'No fruit matches. Try a different search or category.'
+ expandButton('#moreFruits',expanded,list.length,limit,'fruits')
+ $('#powers').dataset.ids=list.map(f=>f[0]).join(',')
+}
 function filterFruits(n){
+ family=n
  buttons('#types',types,n,filterFruits)
  $('#typeInfo').textContent=explanations[n]
- $('#powers').innerHTML=fruits.filter(f=>n===0||f[2]===n).map(([key,name,type])=>card('fruit'+key,'fruit'+key,name+' Fruit',types[type])).join('')
+ renderFruits()
+}
+$('#fruitSearch').oninput=()=>renderFruits()
+$('#moreFruits').onclick=e=>{
+ const expand=e.currentTarget.getAttribute('aria-expanded')!=='true'
+ renderFruits(expand)
+ if(!expand)$('#fruits').scrollIntoView()
 }
 filterCast(0)
 filterFruits(0)
@@ -162,17 +248,28 @@ function jumpToSaga(index){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
- const {profile:key,point,saga}=b.dataset
+ const {profile:key,point,saga,crew,model}=b.dataset
+ if(crew)roster(crew)
+ if(model){
+  modal.close()
+  if(!$('#powers').dataset.ids.split(',').includes(model)){
+   $('#fruitSearch').value=''
+   filterFruits(0)
+  }
+  $('#specimen').dispatchEvent(new CustomEvent('study',{detail:Number(model)}))
+  $('#specimen').focus({preventScroll:true})
+  $('#specimen').scrollIntoView({block:'center'})
+ }
  if(key)profile(key)
  if(point!==undefined){modal.close();choose(+point);$('#map').scrollIntoView()}
  if(saga!==undefined){modal.close();jumpToSaga(+saga)}
 })
-const normalize=text=>text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')
 let directory
 async function search(castOnly=false){
- const local=people.map(([key,name,,role])=>[name,'Character',role+' '+(aliases[key]||''),{profile:key}])
- if(!castOnly)local.push(...fruits.map(([id,name,,jp])=>[name+' Fruit','Devil Fruit',jp,{profile:'fruit'+id}]),...places.map(([name],i)=>[name,'Map','',{point:i}]),...sagas.map(([name],i)=>[name,'Story arc','',{saga:i}]))
- show(`<div class="kicker">${castOnly?'Character index':'Search the Grand Line'}</div><input id="query" aria-label="Search guide" placeholder="${castOnly?'Find a character…':'Characters, islands, arcs, fruits…'}" autocomplete="off"><div id="matches"></div>`)
+ const local=characters.map(([key,name,,role])=>[name,'Character',role+' '+(aliases[key]||''),{profile:key}])
+ if(!castOnly)local.push(...crews.map(c=>[c.name,'Crew',crewTerms(c),{crew:c.id}]),
+ ...fruits.map(f=>[fruitTitle(f[1]),'Devil Fruit',fruitTerms(f),{profile:'fruit'+f[0]}]),...places.map(([name],i)=>[name,'Map','',{point:i}]),...sagas.map(([name],i)=>[name,'Story arc','',{saga:i}]))
+ show(`<div class="kicker">${castOnly?'Character index':'Search the Grand Line'}</div><input id="query" aria-label="Search guide" placeholder="${castOnly?'Find a character…':'Characters, crews, islands, arcs, fruits…'}" autocomplete="off"><div id="matches"></div>`)
  const field=$('#query'),results=$('#matches')
  field.focus()
  function render(){
@@ -222,12 +319,12 @@ async function search(castOnly=false){
 $('#search').onclick=()=>search()
 $('#all').onclick=()=>search(true)
 addEventListener('keydown',e=>{
- if(modal.open||!$('#intro').hidden)return
+ if(modal.open||!$('#intro').hidden||e.target.matches('input,textarea,select'))return
  if(e.key==='Escape')menu(false)
  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key==='k')){e.preventDefault();search();return}
  if(scrollY<100&&['ArrowLeft','ArrowRight'].includes(e.key))slide(scene+(e.key==='ArrowLeft'?-1:1))
 })
-$('#credits').onclick=()=>show(`<h3>Sources & credits</h3><p>Unofficial, noncommercial fan guide. One Piece was created by Eiichiro Oda. Characters, artwork and marks belong to their respective owners. The guide includes story spoilers. Episode ranges group the major sagas and may include anime-only episodes.</p>
+$('#credits').onclick=()=>show(`<h3>Sources & credits</h3><p>Unofficial, noncommercial fan guide. One Piece was created by Eiichiro Oda. Characters, artwork and marks belong to their respective owners. The guide includes story spoilers. Crew lists feature selected members and allies from different eras. The 3D studies and their thumbnails are artistic interpretations. Episode ranges group the major sagas and may include anime-only episodes.</p>
 <a href="https://one-piece.com/" target="_blank" rel="noopener">ONE PIECE official site ↗</a>
 <a href="https://myanimelist.net/anime/21/One_Piece/characters" target="_blank" rel="noopener">Character directory & portraits · MyAnimeList ↗</a>
 <a href="https://api-onepiece.com/" target="_blank" rel="noopener">Reference data & fruit images · API One Piece ↗</a>

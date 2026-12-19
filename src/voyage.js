@@ -1,3 +1,4 @@
+import {fruitTitle} from './fruits'
 import * as T from 'three'
 import {compass,wheel,sailingShip,spiralFruit,specimens} from './models'
 import {chime} from './motion'
@@ -100,10 +101,13 @@ export function voyage(){
   schedule()
  }
  let options=[]
- function filterViewer(){
-  const category=[...document.querySelectorAll('#types button')].findIndex(b=>b.matches('.active'))
-  options=specimens.map((_,i)=>i).filter(i=>category<=0||fruits.find(f=>f[0]===specimens[i][0])[2]===category)
+ function filterViewer(preferred){
+  const ids=new Set($('#powers').dataset.ids.split(',').map(Number))
+  options=specimens.flatMap(([id],i)=>ids.has(id)?[i]:[])
+  $('#fruits .showcase').hidden=!options.length
+  if(!options.length){schedule();return}
   for(const control of ['#fruitNext','#fruitPrev'])$(control).hidden=options.length<2
+  if(preferred)fruitIndex=specimens.findIndex(([id])=>id===preferred)
   if(!options.includes(fruitIndex))fruitIndex=options[0]
   showFruit(0)
  }
@@ -113,13 +117,14 @@ export function voyage(){
   fruit.set(fruitIndex)
   const profile=$('#inspect')
   profile.dataset.profile='fruit'+id
-  profile.textContent=fruits.find(f=>f[0]===id)[1]+' Fruit →'
+  profile.textContent=fruitTitle(fruits.find(f=>f[0]===id)[1])+' →'
   fruitAt=performance.now()
   if(delta)chime()
   schedule()
  }
  filterViewer()
- new MutationObserver(filterViewer).observe($('#types'),{childList:true})
+ new MutationObserver(()=>filterViewer()).observe($('#powers'),{attributeFilter:['data-ids']})
+ exhibit.addEventListener('study',e=>filterViewer(e.detail))
  $('#fruitNext').onclick=()=>showFruit(1)
  $('#fruitPrev').onclick=()=>showFruit(-1)
  function setChapter(i){
@@ -219,6 +224,6 @@ export function voyage(){
  resize()
  document.documentElement.classList.add('webgl')
  const network=new ResizeObserver(schedule)
- for(const el of [$('header'),$('#stories'),$('#characters'),$('#powers')])network.observe(el)
+ for(const el of [$('header'),$('#stories'),$('#characters'),$('#crews'),$('#powers')])network.observe(el)
  stage.addEventListener('webglcontextlost',()=>document.documentElement.classList.remove('webgl'))
 }

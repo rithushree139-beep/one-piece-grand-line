@@ -17,16 +17,17 @@ Open the local URL printed by Vite. Build with `npm run build`. The `dist/` fold
 
 - Swipe the opening scenes or use the left and right arrow keys. Use the audio control to enable synthesized surf and chimes.
 - Press `/` to search all sections. Press Escape to close a dialog or skip the intro.
-- Spin the helm to meet a random character in the active group. Browse 38 featured biographies and an extended index of 1,483 entries.
+- Spin the helm to meet a random character in the active group. Browse 38 featured biographies, 74 additional profiles and an extended index of 1,483 entries.
 - Use the compass to return to the route, drag the chart or select one of 29 stops. **Sail the route** advances every five seconds. The map is illustrative and uses approximate positions.
 - Explore 11 sagas and open their destinations. Rotate the ship and 3D fruit studies by dragging or using the left and right arrow keys. Double-click or press Home to reset the viewing angle.
-- Browse 23 illustrated Devil Fruits. The four interactive models are artistic studies. See the still images for the reference designs.
+- Find 15 pirate crews by name, ship or member. Open a roster to see roles, including selected former members and allies. Each entry links to a profile.
+- Search 50 Devil Fruits by name, technique or user. Each page links to its users, a story location and a rotatable 3D study. The models and 27 thumbnails rendered from them are artistic interpretations. The other 23 thumbnails come from API One Piece.
 
 ## Architecture
 
 `src/voyage.js` coordinates the shared WebGL scene and scroll positions. `src/models.js` builds the compass, wheel, schooner and fruit geometry. `src/world.js` projects points and islands using Three.js vectors and a 2D canvas. This lets the map work independently of WebGL. The profile directory, map controls and story guide also work without GPU acceleration. Reduced motion skips the opening sequence and idle rotations. The replay control opts into a single intro.
 
-`src/data.js` contains the guide, historical bounty figures and cross-links. `public/index-data.json` is a static character directory. Episode groups may include anime-only stories.
+`src/data.js` contains the guide, historical bounty figures and cross-links. Crew rosters live in `src/crews.js`. Power notes and fruit holder IDs live in `src/fruits.js`. Regenerate the 27 study thumbnails with `node scripts/render-fruits.mjs` using Chromium. `public/index-data.json` is a static character directory. Episode groups may include anime-only stories.
 
 ## Checks
 

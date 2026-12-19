@@ -15,7 +15,7 @@
   <canvas id="voyage" aria-hidden="true"></canvas>
   <header>
     <a href="#home" class="logo"><img src="/art/logo.png" alt="One Piece home"></a>
-    <nav id="nav"><a href="#home" class="active">Home</a><a href="#characters">Characters</a><a href="#map">World Map</a><a href="#arcs">Story Arcs</a><a href="#fruits">Devil Fruits</a></nav>
+    <nav id="nav"><a href="#home" class="active">Home</a><a href="#characters">Characters</a><a href="#crews">Crews</a><a href="#map">World Map</a><a href="#arcs">Story Arcs</a><a href="#fruits">Devil Fruits</a></nav>
     <aside>
       <button id="dock" title="Return to the voyage map" aria-label="Return to the voyage map" disabled></button>
       <button class="plain" aria-label="Search" id="search"><i data-icon="Search"></i></button>
@@ -49,8 +49,17 @@
       <div id="groups" class="filters"></div>
       <div class="grid" id="people"></div>
     </section>
+    <section id="crews" class="chapter">
+      <div class="kicker">02 &nbsp; / &nbsp; Under the same flag</div>
+      <div class="heading"><h2>Pirate Crews</h2>
+        <label class="lookup"><i data-icon="Search"></i><input id="crewSearch" type="search" aria-label="Find a crew, member or ship" placeholder="Find a crew, member or ship"></label>
+      </div>
+      <p class="note" id="crewCount" role="status"></p>
+      <div id="fleet"></div>
+      <button class="expand" id="moreCrews" aria-controls="fleet"></button>
+    </section>
     <section id="map" class="chapter">
-      <div class="kicker">02 &nbsp; / &nbsp; The voyage</div>
+      <div class="kicker">03 &nbsp; / &nbsp; The voyage</div>
       <div class="heading map-heading"><h2>World Map</h2><button id="sail"><i data-icon="Play"></i><span>Sail the route</span></button></div>
       <div id="atlas">
         <div id="earth"><div id="pins"></div><div class="zoom"><button aria-label="Zoom in" data-scale="1"><i data-icon="Plus"></i></button><button aria-label="Zoom out" data-scale="-1"><i data-icon="Minus"></i></button></div></div>
@@ -60,22 +69,24 @@
       <p class="note">Illustrative route, not to scale. Drag to rotate the globe or select a stop to follow the voyage.</p>
     </section>
     <section id="arcs" class="chapter">
-      <div class="kicker">03 &nbsp; / &nbsp; Anime episode guide</div><h2>Story Arcs</h2>
+      <div class="kicker">04 &nbsp; / &nbsp; Anime episode guide</div><h2>Story Arcs</h2>
       <div class="library"><div class="showcase">
         <div class="model" id="ship" role="group" tabindex="0" aria-label="3D ship. Drag or use left and right arrows to rotate. Home resets the view."></div>
         <div class="caption"><strong id="sailing"></strong><span>Drag to rotate the ship</span></div>
       </div><div id="stories"></div></div>
     </section>
     <section id="fruits" class="chapter">
-      <div class="kicker">04 &nbsp; / &nbsp; Powers of the sea</div><h2>Devil Fruits</h2>
+      <div class="kicker">05 &nbsp; / &nbsp; Powers of the sea</div><div class="heading"><h2>Devil Fruits</h2>
+        <label class="lookup"><i data-icon="Search"></i><input id="fruitSearch" type="search" aria-label="Find a fruit, user or technique" placeholder="Find a fruit, user or technique"></label>
+      </div>
       <div class="filters" id="types"></div><p id="typeInfo"></p><div class="library"><div class="showcase">
         <div class="model" id="specimen" tabindex="0" role="group" aria-label="3D fruit study. Drag or use left and right arrows to rotate. Home resets the view."></div>
         <div class="caption"><div class="pager">
           <button class="circle" id="fruitPrev" aria-label="Previous 3D fruit"><i data-icon="ArrowLeft"></i></button>
           <button id="inspect" class="link" aria-live="polite"></button>
           <button class="circle" id="fruitNext" aria-label="Next 3D fruit"><i data-icon="ArrowRight"></i></button>
-        </div><span>3D study · Drag to rotate</span></div>
-      </div><div id="powers" class="grid"></div></div>
+        </div><span>Artistic 3D study · Drag to rotate</span></div>
+      </div><div><div id="fruitCount" role="status"></div><div id="powers" class="grid"></div><button class="expand" id="moreFruits" aria-controls="powers"></button></div></div>
     </section>
   </main>
   <footer><button id="credits">Sources & credits</button><span>Unofficial fan guide · Contains spoilers</span><a href="#home">Back to top ↑</a></footer>

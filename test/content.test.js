@@ -28,3 +28,37 @@ test('Extended directory uses numeric IDs and readable names',()=>{
  assert.ok(list.length>=1400)
  for(const [name,id] of list)assert.ok(name&&/^\d+$/.test(id))
 })
+
+import {crews,mates} from '../src/crews.js'
+import {fruitNotes} from '../src/fruits.js'
+const cast=new Set([...people.map(p=>p[0]),...Object.keys(mates)])
+test('Crews have unique rosters, working map links and named portraits',()=>{
+ assert.ok(crews.length>=15)
+ assert.equal(new Set(crews.map(c=>c.id)).size,crews.length)
+ for(const {name,members,ship,place} of crews){
+  assert.ok(ship && places.some(p=>p[0]===place),name)
+  assert.ok(members.length>=3,name)
+  assert.equal(new Set(members.map(m=>m[0])).size,members.length)
+  for(const [id] of members)assert.ok(cast.has(id),id)
+ }
+ for(const [id,row] of Object.entries(mates)){
+  assert.ok(row.length===3 && row.every(Boolean),id)
+  assert.ok(existsSync('public/art/'+id+'.webp'),id)
+ }
+})
+test('Each fruit has a unique study, technique, limitation and story location',()=>{
+ assert.ok(fruits.length>=50)
+ const ids=new Set(fruits.map(f=>f[0]))
+ assert.equal(ids.size,fruits.length)
+ assert.equal(specimens.length,ids.size)
+ assert.deepEqual(new Set(specimens.map(s=>s[0])),ids)
+ for(const id of ids){
+  const [move,limit,place,users]=fruitNotes[id]
+  assert.ok(move && limit && places.some(p=>p[0]===place),place)
+  assert.ok(users.length,id)
+  for(const key of users)assert.ok(cast.has(key),key)
+ }
+ for(const [id,,,,,,power] of people)if(power)assert.ok(fruitNotes[power][3].includes(id),id)
+ assert.deepEqual(fruitNotes[35][3],['newgate','teach'])
+ assert.deepEqual(fruitNotes[82][3],['ace','sabo'])
+})

@@ -1,3 +1,4 @@
+import {extraFruits} from './fruits.js'
 export const groups=['Straw Hats','Pirates','Allies','Marines','Adversaries']
 export const people=[
 ['luffy','Monkey D. Luffy',0,'Captain','Foosha Village','A straw hat borrowed from Shanks is Luffy’s promise to become a great pirate. He wants the freedom of the Pirate King, and will declare war on anyone who tries to take that freedom from his friends.',1],
@@ -44,10 +45,12 @@ export const explanations=['A single bite grants an extraordinary ability at the
 export const fruits=[
 [1,'Gum-Gum',2,'Gomu Gomu no Mi','Monkey D. Luffy','Gives Luffy a body that stretches and rebounds like rubber. Long classified as a Paramecia, it is revealed to be the Mythical Zoan Human-Human Fruit, Model Nika.'],
 [82,'Flame-Flame',3,'Mera Mera no Mi','Ace & Sabo','Turns the user into fire and creates torrents of flame. Ace’s signature Fire Fist lives on when Sabo inherits the fruit.'],
+...extraFruits.slice(0,4),
 [27,'Op-Op',1,'Ope Ope no Mi','Trafalgar Law','Inside a spherical Room, Law can swap positions, separate body parts without killing and perform extraordinary surgery.'],
 [6,'Flower-Flower',1,'Hana Hana no Mi','Nico Robin','Sprouts copies of the user’s body parts on surfaces, from eyes for hidden observation to giant hands woven from arms.'],
 [92,'Human-Human',2,'Hito Hito no Mi','Tony Tony Chopper','Grants a reindeer human intelligence, speech and new forms. Chopper uses his medical knowledge to unlock further transformations.'],
 [85,'Dark-Dark',3,'Yami Yami no Mi','Marshall D. Teach','Darkness draws in matter and suppresses Devil Fruit powers through contact. Teach still feels the pain of attacks.'],
+...extraFruits.slice(4),
 [2,'Chop-Chop',1,'Bara Bara no Mi','Buggy','Separates the body into floating pieces, making sword slashes ineffective. The feet must remain on the ground.'],
 [21,'Revive-Revive',1,'Yomi Yomi no Mi','Brook','Returns the soul to the body after death. Brook later learns to separate his soul freely and channel the chill of the underworld.'],
 [25,'Paw-Paw',1,'Nikyu Nikyu no Mi','Bartholomew Kuma','Paw pads repel almost anything, including air, people and the pain stored in another person’s body.'],
