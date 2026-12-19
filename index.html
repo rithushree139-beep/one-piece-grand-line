@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071224">
+  <meta name="description" content="Sail the Grand Line with the Straw Hat Pirates. Explore a 3D One Piece world map, character profiles, anime story arcs and Devil Fruits.">
+  <title>One Piece — Voyage the Grand Line</title>
+  <link rel="icon" href="/compass.svg">
+  <link rel="preload" href="/edosz.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/art/dawn.webp" as="image">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <canvas id="voyage" aria-hidden="true"></canvas>
+  <header>
+    <a href="#home" class="logo"><img src="/art/logo.png" alt="One Piece home"></a>
+    <nav id="nav"><a href="#home" class="active">Home</a><a href="#characters">Characters</a><a href="#map">World Map</a><a href="#arcs">Story Arcs</a><a href="#fruits">Devil Fruits</a></nav>
+    <aside>
+      <button id="dock" title="Return to the voyage map" aria-label="Return to the voyage map" disabled></button>
+      <button class="plain" aria-label="Search" id="search"><i data-icon="Search"></i></button>
+      <span class="separator"></span>
+      <button id="sound" aria-label="Toggle ocean sound" aria-pressed="false"><span class="wave"><b></b><b></b><b></b><b></b><b></b></span><span>Sound Off</span></button>
+      <button class="plain" id="menu" aria-label="Toggle menu" aria-controls="nav" aria-expanded="false"><i data-icon="Menu"></i></button>
+    </aside>
+  </header>
+  <main>
+    <section id="home" aria-label="Featured voyages">
+      <div id="scene"><img src="/art/dawn.webp" alt="Luffy looks toward the setting sun from the bow of a boat" fetchpriority="high"></div>
+      <canvas id="sparks" aria-hidden="true"></canvas>
+      <div class="hero">
+        <div id="headline" aria-live="polite"></div>
+        <div class="actions">
+          <a id="start" href="#map" class="primary"><i data-icon="Compass"></i><span>Explore World</span></a>
+          <button id="play"><span class="circle"><i data-icon="Play"></i></span>Watch Intro</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button aria-label="Previous scene" class="circle" id="prev"><i data-icon="ArrowLeft"></i></button>
+        <button aria-label="Next scene" class="circle" id="next"><i data-icon="ArrowRight"></i></button>
+        <span id="num">01</span><div class="track"></div><span>05</span>
+      </div>
+      <a href="#characters" class="scroll">Scroll to explore<i data-icon="ChevronsDown"></i></a>
+      <a href="#map" class="bearing"><span><small>Current location</small><strong>East Blue</strong></span><img src="/compass.svg" alt="Open map"></a>
+    </section>
+    <section class="chapter" id="characters">
+      <div class="kicker">01 &nbsp; / &nbsp; The crew & beyond · Contains spoilers</div>
+      <div class="heading"><h2>Characters</h2><div class="cast-buttons"><button id="spin"><span id="wheel"></span>Pick a character</button><button id="all"><i data-icon="Search"></i>Search all characters</button></div></div>
+      <div id="groups" class="filters"></div>
+      <div class="grid" id="people"></div>
+    </section>
+    <section id="map" class="chapter">
+      <div class="kicker">02 &nbsp; / &nbsp; The voyage</div>
+      <div class="heading map-heading"><h2>World Map</h2><button id="sail"><i data-icon="Play"></i><span>Sail the route</span></button></div>
+      <div id="atlas">
+        <div id="earth"><div id="pins"></div><div class="zoom"><button aria-label="Zoom in" data-scale="1"><i data-icon="Plus"></i></button><button aria-label="Zoom out" data-scale="-1"><i data-icon="Minus"></i></button></div></div>
+        <div class="log"><select id="island" aria-label="Choose a destination"></select><article id="destination"></article>
+        <div class="paging"><button class="circle" id="back" aria-label="Previous destination"><i data-icon="ArrowLeft"></i></button><span></span><button class="circle" id="forward" aria-label="Next destination"><i data-icon="ArrowRight"></i></button></div></div>
+      </div>
+      <p class="note">Illustrative route, not to scale. Drag to rotate the globe or select a stop to follow the voyage.</p>
+    </section>
+    <section id="arcs" class="chapter">
+      <div class="kicker">03 &nbsp; / &nbsp; Anime episode guide</div><h2>Story Arcs</h2>
+      <div class="library"><div class="showcase">
+        <div class="model" id="ship" role="group" tabindex="0" aria-label="3D ship. Drag or use left and right arrows to rotate. Home resets the view."></div>
+        <div class="caption"><strong id="sailing"></strong><span>Drag to rotate the ship</span></div>
+      </div><div id="stories"></div></div>
+    </section>
+    <section id="fruits" class="chapter">
+      <div class="kicker">04 &nbsp; / &nbsp; Powers of the sea</div><h2>Devil Fruits</h2>
+      <div class="filters" id="types"></div><p id="typeInfo"></p><div class="library"><div class="showcase">
+        <div class="model" id="specimen" tabindex="0" role="group" aria-label="3D fruit study. Drag or use left and right arrows to rotate. Home resets the view."></div>
+        <div class="caption"><div class="pager">
+          <button class="circle" id="fruitPrev" aria-label="Previous 3D fruit"><i data-icon="ArrowLeft"></i></button>
+          <button id="inspect" class="link" aria-live="polite"></button>
+          <button class="circle" id="fruitNext" aria-label="Next 3D fruit"><i data-icon="ArrowRight"></i></button>
+        </div><span>3D study · Drag to rotate</span></div>
+      </div><div id="powers" class="grid"></div></div>
+    </section>
+  </main>
+  <footer><button id="credits">Sources & credits</button><span>Unofficial fan guide · Contains spoilers</span><a href="#home">Back to top ↑</a></footer>
+  <dialog id="modal"><button class="circle close" aria-label="Close"><i data-icon="X"></i></button><div id="details"></div></dialog>
+  <div id="intro" hidden><canvas id="tide" aria-hidden="true"></canvas><div class="dial"><div></div><img src="/compass.svg" alt=""></div><div class="introtext">One Piece</div><button id="skip">Skip intro <i data-icon="SkipForward"></i></button></div>
+  <script type="module" src="/src/app.js"></script>
+</body>
+</html>

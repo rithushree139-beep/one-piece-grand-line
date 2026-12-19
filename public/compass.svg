@@ -1,0 +1,7 @@
+<svg viewBox="-65 -65 130 130" xmlns="http://www.w3.org/2000/svg" fill="#ffdd95" stroke="#ffdd95">
+<g fill="none"><circle r="46" stroke-width=".6"/><circle r="41" stroke-width="4" stroke-dasharray=".55 2.13"/><circle r="36" stroke-width=".6"/><circle r="24" stroke-width=".5"/></g>
+<g stroke-width=".8" id="blade"><path d="M0 -51 L7 0 H-7 Z" fill="#162036"/><path d="M0 -51 V0 H-7 Z"/></g>
+<g id="pair"><use href="#blade" transform="rotate(90)"/><use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/></g>
+<g transform="rotate(45) scale(.68)"><use href="#blade"/><use href="#pair"/></g>
+<circle r="6" fill="#111b2b"/><circle r="2"/>
+<g stroke="none" font-family="Georgia,serif" font-size="11" text-anchor="middle"><text y="-55">N</text><text y="63">S</text><text x="59" y="4">E</text><text x="-59" y="4">W</text></g></svg>
