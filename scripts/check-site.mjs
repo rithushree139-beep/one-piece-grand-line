@@ -7,11 +7,13 @@ const config=process.env.SERVERLESS_TEST?(await import('@sparticuz/chromium')).d
 const server=await preview({preview:{port:4188,strictPort:true,host:'127.0.0.1'}})
 let browser
 try {
- browser=await chromium.launch({
-  executablePath:config?await config.executablePath():process.env.CHROME_PATH || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
-  args:[...config?config.args:[],'--enable-unsafe-swiftshader']
- })
- for(const [width,height] of [[1366,800],[390,844]]){
+ const viewports=[[1366,800],[390,844]]
+ for(const [width,height] of viewports){
+  if(process.env.TEST_WIDTH&&Number(process.env.TEST_WIDTH)!==width)continue
+  browser=await chromium.launch({
+   executablePath:config?await config.executablePath():process.env.CHROME_PATH || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
+   args:[...config?config.args:[],'--enable-unsafe-swiftshader']
+  })
   const page=await browser.newPage({viewport:{width,height},reducedMotion:width===390?'reduce':'no-preference'})
   await page.route('https://static.wikia.nocookie.net/**',r=>r.abort())
   const errors=[]
@@ -122,7 +124,8 @@ try {
   await capture('model')
   assert.deepEqual(errors,[])
   console.log(width+'px passed')
-  await page.close()
+  await browser.close()
+  browser=null
  }
 }finally{
  await browser?.close()
