@@ -1,3 +1,4 @@
+import {archive, key, browse, dossier, company, groupCard, inScope, pages, canonOptions} from './archive.js'
 import {crews,mates} from './crews'
 import {extraFruits,fruitNotes,fruitTitle} from './fruits'
 import { createElement, Search, Menu, Play, ArrowLeft, ArrowRight, ChevronsDown, Compass, Pause, Plus, Minus, X, SkipForward } from 'lucide'
@@ -74,12 +75,49 @@ import('./voyage').then(({voyage})=>voyage()).catch(e=>console.warn('3D unavaila
 if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches)intro(false)
 
 const modal=$('#modal')
+const trail=[]
 function show(html){
- $('#details').innerHTML=html
+ const details=$('#details')
+ if(modal.open){
+  trail.push({nodes:[...details.childNodes],top:details.scrollTop,focus:document.activeElement})
+  if(trail.length>15)trail.shift()
+ }else trail.length=0
+ details.innerHTML=(trail.length?'<button class="return" data-return>← Back</button>':'')+html
  if(!modal.open)modal.showModal()
  else $('.close').focus({preventScroll:true})
- modal.scrollTop=0
+ details.scrollTop=0
 }
+modal.addEventListener('close',()=>{trail.length=0})
+modal.addEventListener('click',e=>{
+ if(!e.target.closest('[data-return]'))return
+ const previous=trail.pop()
+ if(!previous){modal.close();return}
+ $('#details').replaceChildren(...previous.nodes)
+ $('#details').scrollTop=previous.top
+ previous.focus?.focus({preventScroll:true})
+})
+document.addEventListener('error',e=>{
+ if(e.target.matches?.('.medallion img'))e.target.hidden=true
+},true)
+let db
+async function loadRecords(){
+ db=await archive()
+ return db
+}
+async function openLog(action){
+ if(db){action(db);return}
+ const before=$('#details').firstChild,wasOpen=modal.open
+ try{
+  await loadRecords()
+  if(wasOpen===modal.open&&(!wasOpen||before===$('#details').firstChild))action(db)
+ }catch{
+  show('<h3>Directory unavailable</h3><p>Reconnect and try again. The featured profiles are still available.</p><button class="link" id="retry">Try again →</button>')
+  $('#retry').onclick=()=>openLog(action)
+ }
+}
+new IntersectionObserver(([e],o)=>{
+ if(e.isIntersecting){o.disconnect();loadRecords().catch(()=>{})}
+},{rootMargin:'350px'}).observe($('#characters'))
 $('.close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target===modal)modal.close()}
 function card(id,image,title,subtitle){
@@ -111,7 +149,7 @@ function profile(id){
   show(`<div class="profile"><img src="/art/${id}.webp" alt="${name}"><div>
    <div class="kicker">${groups[group]||'Character'}</div><h3>${name}</h3>
    <small>${[job,origin].filter(Boolean).join(' · ')}</small><p>${bio}</p>
-   ${facts[id]?stats(id):''}
+   ${facts[id]?stats(id):''}<button class="link" data-biography="${id}">Full character record →</button>
    ${powers.map(([key,label])=>`<button class="link" data-profile="fruit${key}">${fruitTitle(label)} →</button>`).join('')}
    ${fleet.map(c=>`<button class="link" data-crew="${c.id}">${c.name} →</button>`).join('')}
    ${mapLink(origin)}</div></div>`)
@@ -142,27 +180,68 @@ function expandButton(selector,expanded,count,max,noun){
  b.setAttribute('aria-expanded',expanded)
  b.textContent=expanded?'Show fewer '+noun:'Show all '+count+' '+noun
 }
-function renderCrews(expanded=false){
- const q=normalize($('#crewSearch').value)
- const list=crews.filter(c=>matches(crewTerms(c),q))
- const limit=q?list.length:6
- $('#crewCount').textContent=list.length?list.length+' '+(list.length===1?'crew':'crews')+' · Selected members and allies across the story':'No crews found. Try a different name or ship.'
- $('#fleet').innerHTML=list.slice(0,expanded?list.length:limit).map(c=>{
+let mode='featured',crewPage=0,version=0
+const size=12
+async function renderCrews(){
+ const current=++version
+ const q=key($('#crewSearch').value)
+ const scope=$('#scope').value
+ const full=mode!=='featured'||q||scope!=='all'
+ const category=mode==='organization'?'organization':'crew'
+ const chosen=full?category:'featured'
+ $$('#crewModes button').forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.mode===chosen)
+  btn.setAttribute('aria-pressed',btn.dataset.mode===chosen)
+ })
+ let list
+ if(full){
+  if(!db){
+   $('#crewCount').textContent='Loading directory…'
+   try{await loadRecords()}catch{
+    if(current===version)$('#crewCount').innerHTML='Unable to load directory. <button class="link" id="retryCrews">Try again →</button>'
+    if($('#retryCrews'))$('#retryCrews').onclick=()=>renderCrews()
+    return
+   }
+  }
+  if(current!==version)return
+  list=db.groups.filter(g=>g.kind===category&&inScope(g,scope)&&g.search.includes(q))
+   .sort((a,b)=>a.name.localeCompare(b.name))
+ }else list=crews.slice(0,6)
+ const count=list.length
+ const unit=category==='crew'?'crew':'organization'
+ $('#crewCount').textContent=!full?'Featured crews · Search by captain, member or ship':count?
+  `${count} ${unit}${count===1?'':'s'} · Includes historical affiliations`:'No matches. Try a different name or filter.'
+ $('#fleet').classList.toggle('catalog',!!full)
+ $('#fleet').innerHTML=full?list.slice(crewPage*size,crewPage*size+size).map(groupCard).join(''):list.map(c=>{
   const captain=c.members[0][0],others=c.members.slice(1,5)
   return `<button class="crew" data-crew="${c.id}" style="--tint:${c.tint}">
    <img class="captain" src="/art/${captain}.webp" loading="lazy" alt="">
    <small>${c.ship}</small><strong>${c.name}</strong><span>${byId.get(captain)[1]}</span>
-   <span class="lineup">${others.map(([key])=>`<img loading="lazy" src="/art/${key}.webp" alt="">`).join('')}<b>${c.members.length} profiles →</b></span>
+   <span class="lineup">${others.map(([key])=>`<img loading="lazy" src="/art/${key}.webp" alt="">`).join('')}<b>View roster →</b></span>
   </button>`
  }).join('')
- expandButton('#moreCrews',expanded,list.length,limit,'crews')
+ $('#moreCrews').hidden=!!full
+ $('#crewPages').innerHTML=full?pages(crewPage,count,size):''
 }
-$('#moreCrews').onclick=e=>{
- const expand=e.currentTarget.getAttribute('aria-expanded')!=='true'
- renderCrews(expand)
- if(!expand)$('#crews').scrollIntoView()
+function chooseMode(value){
+ mode=value
+ if(mode==='featured'){
+  $('#crewSearch').value=''
+  $('#scope').value='all'
+ }
+ crewPage=0
+ renderCrews()
 }
-$('#crewSearch').oninput=()=>renderCrews()
+$('#scope').innerHTML=canonOptions
+$('#crewModes').onclick=e=>{if(e.target.dataset.mode)chooseMode(e.target.dataset.mode)}
+$('#moreCrews').onclick=()=>{chooseMode('crew');$('#crews').scrollIntoView()}
+$('#crewPages').onclick=e=>{
+ if(!e.target.dataset.step)return
+ crewPage+=Number(e.target.dataset.step)
+ renderCrews()
+ $('#crews').scrollIntoView()
+}
+$('#crewSearch').oninput=$('#scope').onchange=()=>{crewPage=0;renderCrews()}
 renderCrews()
 function buttons(selector,labels,chosen,fn){
  $(selector).innerHTML=labels.map((label,i)=>`<button class="${chosen===i?'active':''}" aria-pressed="${chosen===i}">${label}</button>`).join('')
@@ -249,7 +328,14 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button')
  if(!b)return
  const {profile:key,point,saga,crew,model}=b.dataset
- if(crew)roster(crew)
+ if(crew){
+  if(db)show(company(db.featuredMap.get(crew),mapLink))
+  else loadRecords().then(()=>show(company(db.featuredMap.get(crew),mapLink)),()=>roster(crew))
+ }
+ if(b.dataset.index)openLog(data=>browse(data,show))
+ if(b.dataset.record)openLog(data=>show(dossier(data.byId.get(+b.dataset.record))))
+ if(b.dataset.biography)openLog(data=>show(dossier(data.local.get(b.dataset.biography))))
+ if(b.dataset.company)openLog(data=>show(company(data.byGroup.get(+b.dataset.company),mapLink)))
  if(model){
   modal.close()
   if(!$('#powers').dataset.ids.split(',').includes(model)){
@@ -273,7 +359,7 @@ async function search(castOnly=false){
  const field=$('#query'),results=$('#matches')
  field.focus()
  function render(){
-  const q=normalize(field.value)
+  const q=key(field.value)
   results.replaceChildren()
   function result(name,category,action,link,info){
    const row=document.createElement(link?'a':'button'),label=document.createElement('small')
@@ -295,9 +381,20 @@ async function search(castOnly=false){
   }
   const seen=new Set()
   for(const [name,category,alias,action] of local){
-   if(!normalize(name+' '+alias).includes(q))continue
+   if(!key(name+' '+alias).includes(q))continue
    result(name,category,action)
    seen.add(normalize(name))
+  }
+  if(db&&q){
+   for(const g of db.groups){
+    if(g.search.includes(q)&&!seen.has(normalize(g.name)))result(g.name,g.kind==='crew'?'Crew':'Organization',{company:g.id})
+   }
+   const hits=db.people.filter(p=>p.names.includes(q)&&!seen.has(normalize(p.title)))
+   for(const p of hits.slice(0,75)){
+    result(p.title,'Character',{record:p.id},null,p.ties?.[0]||p.arc)
+    seen.add(normalize(p.title))
+   }
+   if(hits.length>75)result('Browse the character index','View all',{index:'all'})
   }
   if(directory&&(q||castOnly))for(const [name,id,info] of directory){
    const clean=name.replaceAll(',','')
@@ -311,20 +408,24 @@ async function search(castOnly=false){
  field.oninput=render
  field.onkeydown=e=>{if(e.key==='Enter')results.firstElementChild?.click()}
  render()
+ if(!db)loadRecords().then(render).catch(()=>{})
  if(!directory){
   try{directory=await fetch('/index-data.json').then(r=>r.json());render()}
   catch{results.append('The extended character index could not load. Reopen search to retry.')}
  }
 }
 $('#search').onclick=()=>search()
-$('#all').onclick=()=>search(true)
+$('#all').onclick=()=>openLog(data=>browse(data,show))
 addEventListener('keydown',e=>{
  if(modal.open||!$('#intro').hidden||e.target.matches('input,textarea,select'))return
  if(e.key==='Escape')menu(false)
  if(e.key==='/'||((e.ctrlKey||e.metaKey)&&e.key==='k')){e.preventDefault();search();return}
  if(scrollY<100&&['ArrowLeft','ArrowRight'].includes(e.key))slide(scene+(e.key==='ArrowLeft'?-1:1))
 })
-$('#credits').onclick=()=>show(`<h3>Sources & credits</h3><p>Unofficial, noncommercial fan guide. One Piece was created by Eiichiro Oda. Characters, artwork and marks belong to their respective owners. The guide includes story spoilers. Crew lists feature selected members and allies from different eras. The 3D studies and their thumbnails are artistic interpretations. Episode ranges group the major sagas and may include anime-only episodes.</p>
+$('#credits').onclick=()=>show(`<h3>Sources & credits</h3><p>Unofficial, noncommercial fan guide. One Piece was created by Eiichiro Oda. Characters, artwork and marks belong to their respective owners. The guide includes story spoilers. Rosters include current, historical and related characters. Story labels follow the wiki snapshot and some records are incomplete. The 3D studies and their thumbnails are artistic interpretations. Episode ranges group the major sagas and may include anime-only episodes.</p>
+<a href="https://onepiece.fandom.com/wiki/One_Piece_Wiki" target="_blank" rel="noopener">One Piece Wiki contributors · records and images ↗</a>
+<a href="https://github.com/sujalgawas/odadle/tree/a1d047b038266f4953b2dc47d7e0295b7a05ad03/onepiecedle-db" target="_blank" rel="noopener">Wiki export · adapted, shortened and cross-linked ↗</a>
+<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">Adapted wiki text · CC BY-SA 3.0 ↗</a>
 <a href="https://one-piece.com/" target="_blank" rel="noopener">ONE PIECE official site ↗</a>
 <a href="https://myanimelist.net/anime/21/One_Piece/characters" target="_blank" rel="noopener">Character directory & portraits · MyAnimeList ↗</a>
 <a href="https://api-onepiece.com/" target="_blank" rel="noopener">Reference data & fruit images · API One Piece ↗</a>

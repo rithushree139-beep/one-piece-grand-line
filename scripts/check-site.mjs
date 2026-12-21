@@ -3,15 +3,17 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { preview } from 'vite'
 
+const config=process.env.SERVERLESS_TEST?(await import('@sparticuz/chromium')).default:null
 const server=await preview({preview:{port:4188,strictPort:true,host:'127.0.0.1'}})
 let browser
 try {
  browser=await chromium.launch({
-  executablePath:process.env.CHROME_PATH || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
-  args:['--enable-unsafe-swiftshader']
+  executablePath:config?await config.executablePath():process.env.CHROME_PATH || (existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined),
+  args:[...config?config.args:[],'--enable-unsafe-swiftshader']
  })
  for(const [width,height] of [[1366,800],[390,844]]){
   const page=await browser.newPage({viewport:{width,height},reducedMotion:width===390?'reduce':'no-preference'})
+  await page.route('https://static.wikia.nocookie.net/**',r=>r.abort())
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(r.status()>=400)errors.push(r.url())})
@@ -53,14 +55,17 @@ try {
   await jump('crews')
   await capture('crews')
   await click('#moreCrews')
-  assert.equal(await page.locator('#fleet button').count(),15)
+  await page.waitForSelector('#fleet .registry')
+  assert.equal(await page.locator('#fleet button').count(),12)
   await page.fill('#crewSearch','Polar Tang')
   assert.equal(await page.locator('#fleet button').count(),1)
-  await click('[data-crew="heart"]')
+  await click('.registry:has-text("Heart Pirates")')
   await capture('crew')
-  await click('.roster [data-profile="law"]')
+  await click('.roster button:has-text("Trafalgar")')
+  await click('.record [data-profile="law"]')
   await click('.profile [data-crew="donquixote"]')
-  await click('.roster [data-profile="sugar"]')
+  await click('.roster button:has-text("Sugar")')
+  await click('.record [data-profile="sugar"]')
   await click('.profile [data-profile="fruit45"]')
   assert.match(await page.textContent('.profile dl'),/toy/)
   await click('.view-model')

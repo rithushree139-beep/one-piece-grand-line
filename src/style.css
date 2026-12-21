@@ -401,3 +401,58 @@ header:after{content:"";height:2px;background:linear-gradient(to right,#ff9449,v
  #powers .card small{font-size:11px}
  .profile .study{margin-top:-12px}
 }
+
+/* Archive controls and record pages */
+.archive-bar,.scopes,.page-buttons,.record-head{display:flex;align-items:center;gap:12px}
+.archive-bar{justify-content:space-between;flex-wrap:wrap;margin:22px 0 12px}
+.archive-bar .filters{margin:0}
+.scopes{margin-top:16px}
+.scopes select,#scope{background:#112540;border:1px solid #ffffff38;max-width:100%;min-width:0;border-radius:22px;padding:9px 14px;font-size:14px;color:white}
+.scopes select:first-child{flex-shrink:0}
+.scopes select+select{flex:1}
+#crewPages:not(:empty){justify-content:center;margin-top:28px}
+.page-buttons button{border:1px solid #ffca5566;border-radius:50%;width:40px;height:40px;justify-content:center;font-size:21px;color:var(--gold)}
+.page-buttons button:disabled{opacity:.35;cursor:default}
+.page-buttons span,#found{font-size:13px;color:#d1e1eb}
+.registry{background:linear-gradient(115deg,#18334e,#0c192e);border:1px solid #ffffff20;border-radius:14px;padding:17px;gap:17px;text-align:left}
+.registry:hover{border-color:var(--gold)}
+.registry>span+span{display:grid;gap:5px;min-width:0}
+.registry strong{font-size:clamp(18px,1.46vw,27px);line-height:1.2}
+.registry small{color:var(--gold);font-weight:750;font-size:12px}
+.registry span span{font-size:13px;color:#bccede;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.medallion{display:grid;place-items:center;position:relative;flex:none;width:clamp(68px,5.6vw,108px);aspect-ratio:1;border:1px solid #ffca5544;border-radius:50%;overflow:hidden;background:radial-gradient(#284766,#091526);color:var(--gold);font:30px Edo}
+.medallion img{position:absolute;inset:0;object-fit:cover;object-position:center 20%;height:100%;width:100%}
+.medallion img[hidden]{display:none}
+.registry .medallion img{object-fit:contain;object-position:center}
+#details .roster .medallion{width:50px}
+#details .roster .medallion img{width:100%;height:100%}
+#details .roster button{overflow-wrap:anywhere}
+#details .roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+#details .roster small{overflow-wrap:anywhere}
+#details .roster button span:not(.medallion){min-width:0}
+#details .record-head{gap:20px;overflow-wrap:anywhere}
+.record-head .medallion{width:102px}
+.record h4{margin:24px 0 12px}
+#details .record p.context{font-size:14px;margin:-4px 0 14px}
+.ledger{margin:16px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ledger div{display:grid;grid-template-columns:28% minmax(0,1fr);padding:11px 0;gap:12px;border-top:1px solid var(--line)}
+.ledger dt{font-weight:800;color:var(--gold)}
+.ledger dd{margin:0;overflow-wrap:anywhere}
+#details .return{color:var(--gold);margin-bottom:20px;font-weight:750}
+#details .attribution,#details .attribution span a{font-size:12px;color:#cad7ed}
+#details .attribution span a{display:inline;text-decoration:underline}
+#details .attribution>a{font-size:14px;margin-bottom:5px}
+#details .route button{text-align:left;overflow-wrap:anywhere;max-width:100%}
+#modal{overflow:hidden}
+#details{max-height:84svh;overflow:auto;overscroll-behavior:contain;scrollbar-color:#607996 #101e34}
+@media(max-width:720px){
+ #crewModes{gap:6px}
+ #crewModes button,#scope,.scopes select{padding:9px 11px;font-size:12px}
+ #details .roster{grid-template-columns:minmax(0,1fr)}
+ .ledger div{grid-template-columns:minmax(0,1fr);gap:3px}
+ #details .record-head{align-items:flex-start;gap:12px}
+ .record-head .medallion{width:70px}
+ #details .record-head h3{font-size:24px;padding-right:8px}
+ .registry{padding:14px}
+ #query,.lookup input{font-size:16px}
+}

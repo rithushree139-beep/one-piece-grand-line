@@ -45,7 +45,7 @@
     </section>
     <section class="chapter" id="characters">
       <div class="kicker">01 &nbsp; / &nbsp; The crew & beyond · Contains spoilers</div>
-      <div class="heading"><h2>Characters</h2><div class="cast-buttons"><button id="spin"><span id="wheel"></span>Pick a character</button><button id="all"><i data-icon="Search"></i>Search all characters</button></div></div>
+      <div class="heading"><h2>Characters</h2><div class="cast-buttons"><button id="spin"><span id="wheel"></span>Pick a character</button><button id="all"><i data-icon="Search"></i>Browse 2,436 characters</button></div></div>
       <div id="groups" class="filters"></div>
       <div class="grid" id="people"></div>
     </section>
@@ -54,9 +54,13 @@
       <div class="heading"><h2>Pirate Crews</h2>
         <label class="lookup"><i data-icon="Search"></i><input id="crewSearch" type="search" aria-label="Find a crew, member or ship" placeholder="Find a crew, member or ship"></label>
       </div>
+      <div class="archive-bar"><div id="crewModes" class="filters" aria-label="Directory">
+        <button data-mode="featured">Featured</button><button data-mode="crew">All crews · 149</button><button data-mode="organization">Organizations · 115</button>
+      </div><select id="scope" aria-label="Filter groups by story"></select></div>
       <p class="note" id="crewCount" role="status"></p>
       <div id="fleet"></div>
-      <button class="expand" id="moreCrews" aria-controls="fleet"></button>
+      <button class="expand" id="moreCrews" aria-controls="fleet">Browse all 149 crews →</button>
+      <div class="page-buttons" id="crewPages"></div>
     </section>
     <section id="map" class="chapter">
       <div class="kicker">03 &nbsp; / &nbsp; The voyage</div>
